@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice Billing System</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial;
+    }
+
+    body{
+      background:#f1f5f9;
+      padding:20px;
+    }
+
+    .container{
+      display:flex;
+      gap:20px;
+    }
+
+    .left,
+    .right{
+      background:white;
+      padding:20px;
+      border-radius:10px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .left{
+      width:35%;
+    }
+
+    .right{
+      width:65%;
+    }
+
+    h1{
+      margin-bottom:20px;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      margin-bottom:10px;
+      border:1px solid #ccc;
+      border-radius:5px;
+    }
+
+    button{
+      padding:10px 20px;
+      border:none;
+      background:#2563eb;
+      color:white;
+      border-radius:5px;
+      cursor:pointer;
+    }
+
+    button:hover{
+      background:#1d4ed8;
+    }
+
+    .invoice-header{
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    .invoice-header h2{
+      font-size:32px;
+    }
+
+    .invoice-details{
+      display:flex;
+      justify-content:space-between;
+      margin-bottom:20px;
+    }
+
+    .bill-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px 0;
+      border-bottom:1px dashed #999;
+    }
+
+    .summary{
+      margin-top:20px;
+      text-align:right;
+      line-height:35px;
+      font-size:18px;
+    }
+
+    .remove-btn{
+      background:red;
+      padding:5px 10px;
+      font-size:12px;
+    }
+    .sidebar{
+  width:220px;
+  height:100vh;
+  background:#1e293b;
+  padding:20px;
+}
+
+.sidebar h2{
+  color:white;
+  margin-bottom:30px;
+}
+
+.sidebar a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px 0;
+  transition:0.3s;
+}
+
+.sidebar a:hover{
+  color:#38bdf8;
+}
+
+
+    @media print{
+
+      .left{
+        display:none;
+      }
+
+      .right{
+        width:100%;
+      }
+
+      button{
+        display:none;
+      }
+
+      body{
+        background:white;
+      }
+
+    }
+
+  </style>
+
+</head>
+<body>
+    
+  <div class="container">
+    
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+      <h2>SR Store</h2>
+
+      <a href="index.html">Dashboard</a>
+      <a href="billing.html">Billing</a>
+      <a href="invoice.html">Invoice</a>
+      <a href="customer.html">Customers</a>
+      <a href="bills.html">Bills</a>
+
+    </div>
+
+
+  
+
+    <!-- LEFT SIDE -->
+
+    <div class="left">
+
+      <h2>Add Product</h2>
+
+      <input
+        type="text"
+        id="barcode"
+        placeholder="Barcode"
+      >
+
+      <input
+        type="text"
+        id="productName"
+        placeholder="Product Name"
+      >
+
+      <input
+        type="number"
+        id="price"
+        placeholder="Price"
+      >
+
+      <button onclick="addProduct()">
+        Add Product
+      </button>
+
+      <br><br>
+
+      <h2>Add Product To Invoice</h2>
+
+      <input
+        type="text"
+        id="scanInput"
+        placeholder="Enter Barcode"
+      >
+
+      <button onclick="scanBarcode()">
+        Add To Invoice
+      </button>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+
+    <div class="right">
+
+      <div class="invoice-header">
+
+        <h2>SR STORE</h2>
+
+       
+
+        <p>Phone : 9876543210</p>
+
+        <p>GSTIN : 33ABCDE1234F1Z5</p>
+
+        <hr>
+
+      </div>
+
+      <div class="invoice-details">
+
+        <div>
+          <p><b>Invoice No :</b> 1001</p>
+          <p><b>Date :</b> <span id="date"></span></p>
+        </div>
+
+        <div>
+          <p><b>Customer :</b> Walk-in Customer</p>
+          <p><b>Payment :</b> Cash</p>
+        </div>
+
+      </div>
+
+      <hr>
+
+      <!-- PRODUCTS -->
+
+      <div id="billBody"></div>
+
+      <!-- TOTAL -->
+
+      <div class="summary">
+
+        <p>
+          Sub Total :
+          ₹<span id="subtotal">0</span>
+        </p>
+
+        <p>
+          GST (18%) :
+          ₹<span id="gst">0</span>
+        </p>
+
+        <h2>
+          Grand Total :
+          ₹<span id="total">0</span>
+        </h2>
+
+      </div>
+
+      <br>
+
+      <center>
+
+        <p>
+          Thank You Visit Again
+        </p>
+
+      </center>
+
+      <br>
+
+      <button onclick="generateInvoice()">
+        Generate Invoice
+      </button>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // DATE
+
+    const today = new Date();
+
+    document.getElementById("date")
+      .innerText = today.toLocaleDateString();
+
+    // PRODUCTS
+
+    let products = {
+
+      "12345":{
+        name:"Rice",
+        price:50
+      },
+
+      "67890":{
+        name:"Oil",
+        price:120
+      },
+
+      "11111":{
+        name:"Sugar",
+        price:45
+      },
+
+      "22222":{
+        name:"Milk",
+        price:30
+      }
+
+    };
+
+    let subtotal = 0;
+
+    // ADD PRODUCT
+
+    function addProduct(){
+
+      const barcode =
+        document.getElementById("barcode").value;
+
+      const productName =
+        document.getElementById("productName").value;
+
+      const price =
+        document.getElementById("price").value;
+
+      if(
+        barcode === "" ||
+        productName === "" ||
+        price === ""
+      ){
+
+        alert("Fill All Fields");
+        return;
+
+      }
+
+      products[barcode] = {
+
+        name:productName,
+        price:parseInt(price)
+
+      };
+
+      alert("Product Added Successfully");
+
+      document.getElementById("barcode").value = "";
+      document.getElementById("productName").value = "";
+      document.getElementById("price").value = "";
+
+    }
+
+    // ADD TO INVOICE
+
+    function scanBarcode(){
+
+      const code =
+        document.getElementById("scanInput")
+        .value
+        .trim();
+
+      if(products[code]){
+
+        const item = products[code];
+
+        const div =
+          document.createElement("div");
+
+        div.classList.add("bill-item");
+
+        div.innerHTML = `
+
+          <span>${item.name}</span>
+
+          <span>₹${item.price}</span>
+
+          <button
+            class="remove-btn"
+            onclick="removeItem(this, ${item.price})"
+          >
+            X
+          </button>
+
+        `;
+
+        document.getElementById("billBody")
+          .appendChild(div);
+
+        subtotal += item.price;
+
+        updateTotal();
+
+      }else{
+
+        alert("Product Not Found");
+
+      }
+
+      document.getElementById("scanInput")
+        .value = "";
+
+    }
+
+    // UPDATE TOTAL
+
+    function updateTotal(){
+
+      const gst = subtotal * 0.18;
+
+      const total = subtotal + gst;
+
+      document.getElementById("subtotal")
+        .innerText = subtotal.toFixed(2);
+
+      document.getElementById("gst")
+        .innerText = gst.toFixed(2);
+
+      document.getElementById("total")
+        .innerText = total.toFixed(2);
+
+    }
+
+    // REMOVE ITEM
+
+    function removeItem(button, price){
+
+      button.parentElement.remove();
+
+      subtotal -= price;
+
+      updateTotal();
+
+    }
+
+    // PRINT INVOICE
+
+    function generateInvoice(){
+
+      window.print();
+
+    }
+
+  </script>
+
+</body>
+</html>
+

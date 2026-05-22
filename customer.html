@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers</title>
+
+  <link rel="stylesheet" href="Assets/css/customers.css">
+</head>
+<style>
+    *{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body{
+  background:#f1f5f9;
+}
+
+.container{
+  display:flex;
+}
+
+.sidebar{
+  width:220px;
+  min-height:100vh;
+  background:#1e293b;
+  padding:20px;
+}
+
+.sidebar h2{
+  color:white;
+  margin-bottom:30px;
+}
+
+.sidebar a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px 0;
+}
+
+.sidebar a:hover{
+  color:#38bdf8;
+}
+
+.main{
+  flex:1;
+  padding:20px;
+}
+
+.form-box{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  margin-bottom:20px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.form-box input{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+button{
+  padding:10px 20px;
+  background:#2563eb;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1d4ed8;
+}
+
+.search-box{
+  width:100%;
+  padding:10px;
+  margin-bottom:20px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+}
+
+table th,
+table td{
+  border:1px solid #ddd;
+  padding:12px;
+  text-align:center;
+}
+
+table th{
+  background:#2563eb;
+  color:white;
+}
+
+.edit-btn{
+  background:orange;
+  margin-right:5px;
+}
+
+.delete-btn{
+  background:red;
+}
+
+.bill-btn{
+  background:green;
+}
+</style>
+
+<body>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+
+  <div class="sidebar">
+
+    <h2>SR Store</h2>
+
+    <a href="index.html">Dashboard</a>
+    <a href="billing.html">Billing</a>
+    <a href="invoice.html">Invoice</a>
+    <a href="customers.html">Customers</a>
+     <a href="bills.html">Bills</a>
+
+  </div>
+
+  <!-- MAIN -->
+
+  <div class="main">
+
+    <h1>Customers</h1>
+
+    <!-- FORM -->
+
+    <div class="form-box">
+
+      <input type="text" id="name" placeholder="Customer Name">
+
+      <input type="text" id="phone" placeholder="Phone Number">
+
+      <input type="email" id="email" placeholder="Email">
+
+      <input type="text" id="address" placeholder="Address">
+
+      <button onclick="addCustomer()">
+        Add Customer
+      </button>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <input
+      type="text"
+      id="search"
+      placeholder="Search Customer"
+      onkeyup="searchCustomer()"
+      class="search-box"
+    >
+
+    <!-- TABLE -->
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Address</th>
+          <th>Bills</th>
+          <th>Action</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody id="customerTable">
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+<script>
+    // LOCAL STORAGE
+
+let customers = JSON.parse(
+  localStorage.getItem("customers")
+) || [];
+
+
+// TABLE
+
+const table =
+  document.getElementById("customerTable");
+
+
+// SHOW CUSTOMERS
+
+function showCustomers(data = customers){
+
+  table.innerHTML = "";
+
+  data.forEach((customer, index) => {
+
+    table.innerHTML += `
+
+      <tr>
+
+        <td>${index + 1}</td>
+
+        <td>${customer.name}</td>
+
+        <td>${customer.phone}</td>
+
+        <td>${customer.email}</td>
+
+        <td>${customer.address}</td>
+
+        <td>
+
+          <button
+            class="bill-btn"
+            onclick="viewBills('${customer.name}')"
+          >
+            View Bills
+          </button>
+
+        </td>
+
+        <td>
+
+          <button
+            class="edit-btn"
+            onclick="editCustomer(${index})"
+          >
+            Edit
+          </button>
+
+          <button
+            class="delete-btn"
+            onclick="deleteCustomer(${index})"
+          >
+            Delete
+          </button>
+
+        </td>
+
+      </tr>
+
+    `;
+
+  });
+
+}
+
+
+// ADD CUSTOMER
+
+function addCustomer(){
+
+  const name =
+    document.getElementById("name").value;
+
+  const phone =
+    document.getElementById("phone").value;
+
+  const email =
+    document.getElementById("email").value;
+
+  const address =
+    document.getElementById("address").value;
+
+  if(
+    name === "" ||
+    phone === "" ||
+    email === "" ||
+    address === ""
+  ){
+
+    alert("Fill all fields");
+    return;
+
+  }
+
+  customers.push({
+
+    name,
+    phone,
+    email,
+    address
+
+  });
+
+  saveData();
+
+  clearInputs();
+
+  showCustomers();
+
+}
+
+
+// DELETE CUSTOMER
+
+function deleteCustomer(index){
+
+  if(confirm("Delete Customer?")){
+
+    customers.splice(index, 1);
+
+    saveData();
+
+    showCustomers();
+
+  }
+
+}
+
+
+// EDIT CUSTOMER
+
+function editCustomer(index){
+
+  const customer =
+    customers[index];
+
+  document.getElementById("name").value =
+    customer.name;
+
+  document.getElementById("phone").value =
+    customer.phone;
+
+  document.getElementById("email").value =
+    customer.email;
+
+  document.getElementById("address").value =
+    customer.address;
+
+  customers.splice(index, 1);
+
+  saveData();
+
+  showCustomers();
+
+}
+
+
+// SEARCH CUSTOMER
+
+function searchCustomer(){
+
+  const search =
+    document.getElementById("search")
+    .value
+    .toLowerCase();
+
+  const filtered =
+    customers.filter(customer =>
+
+      customer.name
+      .toLowerCase()
+      .includes(search)
+
+    );
+
+  showCustomers(filtered);
+
+}
+
+
+// SAVE LOCAL STORAGE
+
+function saveData(){
+
+  localStorage.setItem(
+    "customers",
+    JSON.stringify(customers)
+  );
+
+}
+
+
+// CLEAR INPUTS
+
+function clearInputs(){
+
+  document.getElementById("name").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("address").value = "";
+
+}
+
+
+// VIEW BILLS
+
+function viewBills(name){
+
+  alert(
+    "Showing bills for : " + name
+  );
+
+}
+
+
+// INITIAL LOAD
+
+showCustomers();
+</script>
+
+
+
+</body>
+</html>

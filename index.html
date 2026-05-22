@@ -1,0 +1,98 @@
+<!-- dashboard.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Billing Dashboard</title>
+
+  <link rel="stylesheet" href="Assets/css/style.css">
+</head>
+<body>
+
+  <div class="container">
+    
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+      <h2>SR Store</h2>
+
+      <a href="index.html">Dashboard</a>
+      <a href="billing.html">Billing</a>
+      <a href="invoice.html">Invoice</a>
+      <a href="customer.html">Customers</a>
+      <a href="bills.html">Bills</a>
+
+    </div>
+
+    <!-- Main Content -->
+     
+
+    <div class="main-content">
+
+      <h1>Dashboard</h1>
+
+      <!-- Cards -->
+
+      <div class="cards">
+
+        <div class="card">
+          <h3>Total Sales</h3>
+          <p id="sales">₹25,000</p>
+        </div>
+
+        <div class="card">
+          <h3>Total Orders</h3>
+          <p id="orders">120</p>
+        </div>
+
+        <div class="card">
+          <h3>Products</h3>
+          <p id="products">45</p>
+        </div>
+
+        <div class="card">
+          <h3>Customers</h3>
+          <p id="customers">30</p>
+        </div>
+
+      </div>
+
+      <!-- Recent Bills -->
+
+
+      <div class="table-section">
+        
+
+        <h2>Recent Bills</h2>
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Bill No</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="billTable">
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="Assets/js/script.js"></script>
+
+</body>
+</html>

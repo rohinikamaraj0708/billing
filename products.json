@@ -1,0 +1,25 @@
+[
+  {
+    "barcode":"12345",
+    "name":"Rice",
+    "price":50
+  },
+
+  {
+    "barcode":"67890",
+    "name":"Oil",
+    "price":120
+  },
+
+  {
+    "barcode":"11111",
+    "name":"Sugar",
+    "price":45
+  },
+
+  {
+    "barcode":"22222",
+    "name":"Milk",
+    "price":30
+  }
+]
